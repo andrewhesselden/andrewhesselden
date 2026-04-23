@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantry Stock Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🥫</span>
+        <h1>Pantry Tracker</h1>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="pantry">Pantry</button>
+        <button class="nav-btn" data-view="shopping">Shopping List</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-total">0</span>
+        <span class="stat-label">Total Items</span>
+      </div>
+      <div class="stat-card in-stock">
+        <span class="stat-value" id="stat-instock">0</span>
+        <span class="stat-label">In Stock</span>
+      </div>
+      <div class="stat-card low">
+        <span class="stat-value" id="stat-low">0</span>
+        <span class="stat-label">Low Stock</span>
+      </div>
+      <div class="stat-card out">
+        <span class="stat-value" id="stat-out">0</span>
+        <span class="stat-label">Out of Stock</span>
+      </div>
+    </div>
+
+    <!-- Pantry View -->
+    <section id="view-pantry" class="view active">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input type="search" id="search" placeholder="Search items…" autocomplete="off" />
+        </div>
+        <div class="filter-wrap">
+          <select id="filter-category">
+            <option value="">All Categories</option>
+          </select>
+          <select id="filter-status">
+            <option value="">All Status</option>
+            <option value="in-stock">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-add">+ Add Item</button>
+      </div>
+
+      <div id="items-grid" class="items-grid"></div>
+      <p id="empty-state" class="empty-state hidden">
+        No items found. Add your first pantry item to get started!
+      </p>
+    </section>
+
+    <!-- Shopping List View -->
+    <section id="view-shopping" class="view">
+      <div class="toolbar">
+        <h2 class="section-title">Items to Buy</h2>
+        <button class="btn-secondary" id="btn-copy-list">Copy List</button>
+      </div>
+      <div id="shopping-list" class="shopping-list"></div>
+      <p id="shopping-empty" class="empty-state hidden">
+        Your pantry is fully stocked! Nothing to buy right now.
+      </p>
+    </section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Item</h2>
+        <button class="modal-close" id="btn-close-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="item-form" class="item-form" novalidate>
+        <input type="hidden" id="field-id" />
+
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="field-name">Item Name <span class="required">*</span></label>
+            <input type="text" id="field-name" placeholder="e.g. Brown Rice" required maxlength="80" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-category">Category <span class="required">*</span></label>
+            <select id="field-category" required>
+              <option value="">Select…</option>
+              <option>Grains &amp; Pasta</option>
+              <option>Canned &amp; Jarred</option>
+              <option>Dairy &amp; Eggs</option>
+              <option>Meat &amp; Fish</option>
+              <option>Fruit &amp; Veg</option>
+              <option>Frozen</option>
+              <option>Baking</option>
+              <option>Spices &amp; Condiments</option>
+              <option>Snacks</option>
+              <option>Beverages</option>
+              <option>Cleaning &amp; Household</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-unit">Unit</label>
+            <select id="field-unit">
+              <option value="items">items</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="ml">ml</option>
+              <option value="packs">packs</option>
+              <option value="cans">cans</option>
+              <option value="jars">jars</option>
+              <option value="boxes">boxes</option>
+              <option value="bags">bags</option>
+              <option value="bottles">bottles</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-qty">Current Quantity <span class="required">*</span></label>
+            <div class="qty-input">
+              <button type="button" class="qty-btn" data-action="dec" data-target="field-qty">−</button>
+              <input type="number" id="field-qty" value="0" min="0" step="0.5" required />
+              <button type="button" class="qty-btn" data-action="inc" data-target="field-qty">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="field-min">Minimum Stock <span class="required">*</span></label>
+            <div class="qty-input">
+              <button type="button" class="qty-btn" data-action="dec" data-target="field-min">−</button>
+              <input type="number" id="field-min" value="1" min="0" step="0.5" required />
+              <button type="button" class="qty-btn" data-action="inc" data-target="field-min">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="field-notes">Notes</label>
+            <input type="text" id="field-notes" placeholder="Brand preference, store, etc." maxlength="120" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-save">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Dialog -->
+  <div id="confirm-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Delete Item?</h2>
+        <button class="modal-close" id="btn-close-confirm" aria-label="Close">&times;</button>
+      </div>
+      <p id="confirm-msg" class="confirm-msg"></p>
+      <div class="form-actions">
+        <button class="btn-secondary" id="btn-cancel-delete">Cancel</button>
+        <button class="btn-danger" id="btn-confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
